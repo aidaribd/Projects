@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Life Reset 66</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: игровой и бодрый, но аккуратный — лист персонажа RPG
+   IDEA: квест-лог героя на 66 дней
+   PICTURE: кольцо сезона + уровень/XP, сразу под ним квесты дня
+   COLOUR/TYPE: графитовая шапка, коралловый XP, бирюза прогресса; Unbounded + Manrope
+   LAYOUT: одна колонка на телефоне, квесты + атрибуты в две колонки шире 760px */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2ef,#0e0e11);--card:light-dark(#fff,#18181d);--ink:light-dark(#141418,#f0efea);--mute:light-dark(#66666f,#9b9ba6);--line:light-dark(#e2e1dc,#2a2a31);--acc:#ff5a36;--acc2:light-dark(#0b958b,#2bd4c4);--hero:#141418;--hink:#f3f2ee}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.n{font-family:Unbounded,Manrope,sans-serif;letter-spacing:-.01em}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{background:var(--hero);color:var(--hink)}
+.bar{display:flex;align-items:center;gap:12px;padding:14px 0}
+.bar h1{font-size:17px;margin:0;font-weight:800}
+.bar h1 em{font-style:normal;color:var(--acc)}
+.sync{margin-left:auto;font-size:13px;color:#a9a9b3;display:flex;gap:7px;align-items:center;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:#777}
+.sync.ok .dot{background:#2bd4c4}.sync.saving .dot{background:#f2c14e}.sync.err .dot,.sync.slow .dot{background:#ff5a36}
+.hero{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:clamp(18px,4vw,44px);align-items:center;padding:6px 0 30px}
+.ring{width:100%;max-width:220px;aspect-ratio:1}.ring svg{width:100%;height:100%;display:block}
+.stats h2{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 4px;font-weight:800}
+.sub{color:#b4b4bd;font-size:15px}
+.lvl{display:flex;justify-content:space-between;font-size:13px;color:#a9a9b3;margin:16px 0 6px}
+.xpbar{height:10px;border-radius:6px;background:#2b2b33;overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.kpis{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:18px}
+.kpi b{display:block;font:800 22px Unbounded,sans-serif}.kpi span{font-size:13px;color:#a9a9b3}
+.done{margin-top:16px;padding:12px 14px;border-radius:14px;background:#22222a;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+main{padding:24px 0 64px}
+.g2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.col{display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h3{margin:0;font-size:16px;font-weight:600}
+.hd{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.nav{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.nav span{min-width:96px;text-align:center;white-space:nowrap}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 18px Manrope;cursor:pointer}
+.ib:disabled{opacity:.3;cursor:default}
+.q{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px;margin:0 0 8px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
+.ck{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent;font-size:14px;font-weight:800}
+.q.on{background:light-dark(#fff3ef,#241714);border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
+.q.on .ck{background:var(--acc);border-color:var(--acc);color:#fff;animation:pop .3s}
+.q.on .t b{text-decoration:line-through;color:var(--mute)}
+.t{flex:1}.t b{font-weight:700;display:block}.t small{font-size:12px;color:var(--mute)}
+.xp{font:600 13px Unbounded,sans-serif;color:var(--acc);white-space:nowrap}
+@keyframes pop{50%{transform:scale(1.25)}}
+.at{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin-bottom:14px}
+.at b{font-weight:700}.at span{font-size:13px;color:var(--mute);white-space:nowrap}
+.m{grid-column:1/-1;height:8px;border-radius:5px;background:var(--line);overflow:hidden}.m i{display:block;height:100%;border-radius:5px}
+.days{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:5px}
+.days i{aspect-ratio:1;border-radius:5px;background:var(--line)}
+.days i.td{outline:2px solid var(--ink);outline-offset:1px}.days i.ft{opacity:.35}
+.leg{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:10px}
+.row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row .t{font-size:15px}.row.off .t{opacity:.45}
+.sb{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 13px Manrope;cursor:pointer;white-space:nowrap}
+.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,auto);gap:8px;margin-top:14px}
+.btn{min-height:46px;padding:0 20px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:800 15px Manrope;cursor:pointer}
+.btn.gh{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.dg{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+input,select,textarea{font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:46px;padding:9px 12px;width:100%}
+textarea{min-height:90px;resize:vertical;font-size:13px}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 15px Manrope;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.onb{max-width:560px}.onb label{display:block;font-weight:700;margin:6px 0 6px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.empty{color:var(--mute);padding:14px 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140px);background:var(--acc);color:#fff;padding:13px 22px;border-radius:14px;font:800 15px Unbounded,sans-serif;transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:9;white-space:nowrap}
+.toast.show{transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:760px){.g2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.hero{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.ring{max-width:180px}.kpis,.done{justify-content:center}.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.add input{grid-column:1/-1}.sync span{display:none}}
+</style></head><body>
+<header class="top"><div class="wrap">
+  <div class="bar"><h1>Life <em>Reset</em> 66</h1><div class="sync" id="sync"><i class="dot"></i><span>Загрузка…</span></div></div>
+  <div id="hero"></div>
+</div></header>
+<main class="wrap" id="main"></main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const LS='lifereset66', LEN=66;
+const ATTR={str:['Сила','#ff5a36'],int:['Разум','#20b8ad'],dis:['Дисциплина','#e8a92b'],cha:['Харизма','#ef5f9f'],fin:['Финансы','#3fae6a'],en:['Энергия','#6d7dff'],zen:['Спокойствие','#a07ae8']};
+const AREAS=[
+ ['body','Тело','str',[['Тренировка 30 мин',30],['10 000 шагов',20],['2 литра воды',10]]],
+ ['mind','Мозги','int',[['Читать 20 страниц',20],['Курс / учёба 30 мин',25]]],
+ ['dis','Дисциплина','dis',[['Подъём до 7:00',20],['Без соцсетей до обеда',20],['Заправить кровать',5]]],
+ ['soc','Люди','cha',[['Позвонить близкому',15],['Час с семьёй без телефона',20]]],
+ ['fin','Деньги','fin',[['Записать расходы',10],['Ноль импульсивных покупок',15]]],
+ ['sleep','Сон','en',[['Отбой до 23:30',20],['Без экрана за час до сна',15]]],
+ ['zen','Голова','zen',[['Медитация 10 мин',15],['Дневник: 3 строки',10]]]
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const prs=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(k,n)=>{const d=prs(k);d.setDate(d.getDate()+n);return dk(d)};
+const diff=(a,b)=>Math.round((prs(b)-prs(a))/864e5);
+const today=()=>dk(new Date());
+const rid=()=>Math.random().toString(36).slice(2,9);
+const lvlOf=x=>Math.floor(Math.sqrt(x/50))+1, need=L=>50*(L-1)**2;
+const alvl=x=>Math.floor(Math.sqrt(x/30))+1, aneed=L=>30*(L-1)**2;
+const MON=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const fmt=k=>{const d=prs(k);return d.getDate()+' '+MON[d.getMonth()]};
+
+let state=null;
+try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.v)state=s}catch(e){}
+let cur=today(), lastToday=today(), picks=new Set(['body','mind','dis']), armed=false;
+let ref=null, writing=false, dirty=false, timer=null;
+
+function setSync(k){const t={ok:'Сохранено в облаке',saving:'Сохраняю…',local:'Только на этом устройстве',err:'Ошибка синхронизации',slow:'Облако не отвечает'}[k];const el=$('#sync');el.className='sync '+k;el.lastElementChild.textContent=t;el.title=t}
+function save(){
+  state.u=Date.now();
+  try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}
+  if(ref){setSync('saving');clearTimeout(timer);timer=setTimeout(flush,600)}else setSync('local');
+}
+async function flush(){
+  if(!ref)return; if(writing){dirty=true;return}
+  writing=true;
+  try{ if(state) await ref.set(JSON.parse(JSON.stringify(state))); else await ref.delete(); setSync('ok') }
+  catch(e){ if(e&&e.code==='unavailable')setTimeout(flush,1200+Math.random()*1200); else setSync('err') }
+  writing=false; if(dirty){dirty=false;flush()}
+}
+const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),1800)};
+
+const active=()=>state.quests.filter(q=>q.on);
+const cnt=d=>Object.keys(state.log[d]||{}).length;
+const goal=()=>Math.min(3,active().length)||1;
+function totals(){let xp=0;const a={};for(const k in ATTR)a[k]=0;for(const d in state.log)for(const id in state.log[d]){const[x,at]=state.log[d][id];xp+=x;if(at in a)a[at]+=x}return{xp,a}}
+function streak(){let d=today(),n=0;if(cnt(d)<goal())d=addD(d,-1);while(cnt(d)>=goal()){n++;d=addD(d,-1)}return n}
+const dayNo=()=>diff(state.start,today())+1;
+
+function render(){state?renderMain():renderOnb()}
+
+function renderOnb(){
+  $('#hero').innerHTML=`<div class="hero"><div class="ring">${ringSvg(0,0,'66','дней')}</div><div class="stats"><h2>Перезапуск на 66 дней</h2><div class="sub">Каждый день — квесты. За квесты — XP, уровни и прокачка атрибутов. Прогресс хранится в облаке.</div></div></div>`;
+  $('#main').innerHTML=`<section class="onb card"><label for="nm">Как тебя звать</label><input id="nm" maxlength="30" placeholder="Герой" autocomplete="off">
+  <label style="margin-top:16px">Что качаем</label><div class="chips">${AREAS.map(a=>`<button class="chip${picks.has(a[0])?' on':''}" data-act="pick" data-k="${a[0]}">${a[1]}</button>`).join('')}</div>
+  <button class="btn" data-act="start">Погнали</button><p class="note">Квесты можно поменять в любой момент.</p></section>`;
+}
+
+function ringSvg(p,p2,big,small){
+  const C1=2*Math.PI*88, C2=2*Math.PI*70;
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="#2b2b33" stroke-width="12"/>
+  <circle cx="100" cy="100" r="88" fill="none" stroke="#2bd4c4" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C1*p).toFixed(1)} ${C1.toFixed(1)}" transform="rotate(-90 100 100)"/>
+  <circle cx="100" cy="100" r="70" fill="none" stroke="#2b2b33" stroke-width="6"/>
+  <circle cx="100" cy="100" r="70" fill="none" stroke="#ff5a36" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C2*p2).toFixed(1)} ${C2.toFixed(1)}" transform="rotate(-90 100 100)"/>
+  <text x="100" y="104" text-anchor="middle" fill="#f3f2ee" font-family="Unbounded,sans-serif" font-weight="800" font-size="44">${big}</text>
+  <text x="100" y="132" text-anchor="middle" fill="#a9a9b3" font-family="Manrope,sans-serif" font-size="14">${small}</text></svg>`;
+}
+
+function renderMain(){
+  const t=totals(), L=lvlOf(t.xp), lo=need(L), hi=need(L+1), dn=dayNo(), dd=Math.min(Math.max(dn,1),LEN);
+  const aq=active(), td=cnt(today()), over=dn>LEN;
+  $('#hero').innerHTML=`<div class="hero"><div class="ring">${ringSvg(dd/LEN,aq.length?Math.min(td/aq.length,1):0,dd,'из '+LEN)}</div>
+  <div class="stats"><h2>Уровень ${L}</h2><div class="sub">${esc(state.name)} · сезон ${state.season}</div>
+  <div class="lvl"><span>${t.xp-lo} / ${hi-lo} XP</span><span>до ур. ${L+1}</span></div><div class="xpbar"><i style="width:${((t.xp-lo)/(hi-lo)*100).toFixed(1)}%"></i></div>
+  <div class="kpis"><div class="kpi"><b>${streak()}</b><span>дней подряд</span></div><div class="kpi"><b>${td}/${aq.length}</b><span>сегодня</span></div><div class="kpi"><b>${t.xp}</b><span>XP всего</span></div></div>
+  ${over?`<div class="done"><span>Сезон пройден. Уважение.</span><button class="btn" data-act="season">Новый сезон</button></div>`:''}</div></div>`;
+
+  const min=state.start>addD(today(),-LEN)?state.start:addD(today(),-LEN), lbl=cur===today()?'Сегодня':cur===addD(today(),-1)?'Вчера':fmt(cur);
+  const dl=state.log[cur]||{};
+  const qs=aq.map(q=>{const on=!!dl[q.id];return `<button class="q${on?' on':''}" data-act="tg" data-id="${q.id}" aria-pressed="${on}"><span class="ck">✓</span><span class="t"><b>${esc(q.t)}</b><small>${ATTR[q.a][0]}</small></span><span class="xp">+${q.xp}</span></button>`}).join('')||`<p class="empty">Нет активных квестов — добавь ниже.</p>`;
+
+  const attrs=Object.keys(ATTR).filter(k=>t.a[k]>0||aq.some(q=>q.a===k)).map(k=>{const x=t.a[k],l=alvl(x),p=(x-aneed(l))/(aneed(l+1)-aneed(l));
+    return `<div class="at"><b>${ATTR[k][0]}</b><span>ур. ${l} · ${x} XP</span><div class="m"><i style="width:${(p*100).toFixed(1)}%;background:${ATTR[k][1]}"></i></div></div>`}).join('');
+
+  const tot=Math.max(aq.length,1);
+  const cells=Array.from({length:LEN},(_,i)=>{const d=addD(state.start,i),r=Math.min(cnt(d)/tot,1),f=d>today();
+    return `<i class="${d===today()?'td':''}${f?' ft':''}" title="День ${i+1} · ${fmt(d)} · ${cnt(d)} кв." style="background:${r?`color-mix(in srgb,var(--acc2) ${Math.round(25+r*75)}%,var(--line))`:''}"></i>`}).join('');
+
+  const rows=state.quests.map(q=>`<div class="row${q.on?'':' off'}"><span class="t"><b style="font-weight:600">${esc(q.t)}</b><small>${ATTR[q.a][0]} · +${q.xp} XP</small></span>
+    <button class="sb" data-act="qoff" data-id="${q.id}">${q.on?'Пауза':'Вернуть'}</button><button class="sb" data-act="qdel" data-id="${q.id}" aria-label="Удалить">✕</button></div>`).join('');
+
+  $('#main').innerHTML=`<div class="g2"><section class="card"><div class="hd"><h3>Квесты</h3><div class="nav"><button class="ib" data-act="prev" ${cur<=min?'disabled':''} aria-label="Предыдущий день">‹</button><span>${lbl}</span><button class="ib" data-act="next" ${cur>=today()?'disabled':''} aria-label="Следующий день">›</button></div></div>${qs}
+  <p class="note">День в зачёт серии — от ${goal()} выполненных квестов.</p></section>
+  <div class="col"><section class="card"><div class="hd"><h3>Атрибуты</h3></div>${attrs}</section>
+  <section class="card"><div class="hd"><h3>66 дней</h3></div><div class="days">${cells}</div><div class="leg"><span>${fmt(state.start)}</span><span>${fmt(addD(state.start,LEN-1))}</span></div></section></div></div>
+  <div class="g2" style="margin-top:18px"><section class="card"><div class="hd"><h3>Мои квесты</h3></div>${rows}
+  <form class="add" id="addf"><input id="qt" maxlength="60" placeholder="Новый квест" required><select id="qa" aria-label="Атрибут">${Object.keys(ATTR).map(k=>`<option value="${k}">${ATTR[k][0]}</option>`).join('')}</select>
+  <select id="qx" aria-label="XP">${[5,10,15,20,25,30,40].map(x=>`<option${x===15?' selected':''}>${x}</option>`).join('')}</select><button class="btn" style="grid-column:1/-1">Добавить</button></form></section>
+  <section class="card"><div class="hd"><h3>Сохранение</h3></div><p class="note" style="margin-top:0">Прогресс сам сохраняется в облако твоего аккаунта Claude и синкается между телефоном и компом. На всякий — бэкап:</p>
+  <div class="acts"><button class="btn gh" data-act="copy">Скопировать бэкап</button></div>
+  <textarea id="imp" placeholder="Вставь бэкап сюда, чтобы восстановить" style="margin-top:10px"></textarea>
+  <div class="acts"><button class="btn gh" data-act="import">Восстановить</button><button class="btn dg" data-act="reset">${armed?'Точно? Жми ещё раз':'Сбросить всё'}</button></div></section></div>`;
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b)return; const a=b.dataset.act, id=b.dataset.id;
+  if(a!=='reset'&&armed){armed=false}
+  if(a==='pick'){const k=b.dataset.k;picks.has(k)?picks.delete(k):picks.add(k);b.classList.toggle('on',picks.has(k));return}
+  if(a==='start'){if(!picks.size){toast('Выбери хоть что-то');return}
+    const qs=[];AREAS.filter(x=>picks.has(x[0])).forEach(x=>x[3].forEach(([t,xp])=>qs.push({id:rid(),t,xp,a:x[2],on:true})));
+    state={v:1,name:($('#nm').value.trim()||'Герой'),start:today(),season:1,quests:qs,log:{},u:0};cur=today();save();render();return}
+  if(!state)return;
+  if(a==='tg'){const q=state.quests.find(x=>x.id===id);if(!q)return;const L0=lvlOf(totals().xp);const d=state.log[cur]||(state.log[cur]={});
+    if(d[id])delete d[id];else d[id]=[q.xp,q.a];if(!Object.keys(d).length)delete state.log[cur];save();renderMain();
+    const L1=lvlOf(totals().xp);if(L1>L0)toast('Уровень '+L1+'!');else if(d[id]&&cnt(cur)===active().length)toast('День закрыт');return}
+  if(a==='prev'){cur=addD(cur,-1);renderMain();return}
+  if(a==='next'){cur=addD(cur,1);renderMain();return}
+  if(a==='qoff'){const q=state.quests.find(x=>x.id===id);if(q){q.on=!q.on;save();renderMain()}return}
+  if(a==='qdel'){state.quests=state.quests.filter(x=>x.id!==id);save();renderMain();return}
+  if(a==='season'){state.season++;state.start=today();cur=today();save();renderMain();toast('Сезон '+state.season);return}
+  if(a==='copy'){const s=JSON.stringify(state);navigator.clipboard.writeText(s).then(()=>toast('Бэкап скопирован'),()=>{const t=$('#imp');t.value=s;t.select();toast('Скопируй из поля')});return}
+  if(a==='import'){try{const s=JSON.parse($('#imp').value);if(!s||!s.v||!Array.isArray(s.quests)||typeof s.log!=='object')throw 0;state=s;cur=today();save();render();toast('Восстановлено')}catch(_){toast('Не похоже на бэкап')}return}
+  if(a==='reset'){if(!armed){armed=true;renderMain();return}armed=false;state=null;try{localStorage.removeItem(LS)}catch(_){}if(ref){clearTimeout(timer);flush()}render();return}
+});
+document.addEventListener('submit',e=>{if(e.target.id!=='addf')return;e.preventDefault();const t=$('#qt').value.trim();if(!t)return;
+  state.quests.push({id:rid(),t,xp:+$('#qx').value,a:$('#qa').value,on:true});save();renderMain();toast('Квест добавлен')});
+const tick=()=>{const t=today();if(t!==lastToday){if(cur===lastToday)cur=t;lastToday=t;render()}};
+setInterval(tick,60000);document.addEventListener('visibilitychange',tick);
+
+render(); setSync('local');
+
+(async()=>{
+  try{
+    const C=window.claude; if(!C||!C.use){setSync('local');return}
+    const db=await C.use('db'), user=await C.use('user'), id=user&&await user.id();
+    if(!db||!id){setSync('local');return}
+    ref=db.doc('data/users/'+id+'/state'); setSync('saving');
+    const to=setTimeout(()=>setSync('slow'),10000);
+    ref.onSnapshot(s=>{
+      if(s.metadata.hasPendingWrites)return;
+      const d=s.exists?s.data():null;
+      if(!s.metadata.fromCache){clearTimeout(to)}
+      if(d&&d.v&&(!state||(d.u||0)>(state.u||0))){state=JSON.parse(JSON.stringify(d));try{localStorage.setItem(LS,JSON.stringify(state))}catch(_){}render()}
+      else if(!s.metadata.fromCache&&state&&(!d||(state.u||0)>(d.u||0))){flush();return}
+      if(!s.metadata.fromCache&&!writing)setSync('ok');
+    },()=>{clearTimeout(to);setSync('err')});
+  }catch(e){setSync('local')}
+})();
+}
+</script>
+</body></html>
